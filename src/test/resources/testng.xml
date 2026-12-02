@@ -1,0 +1,16 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Toolshop API Test Suite" verbose="1">
+    <test name="All API Positive and Negative Tests">
+        <classes>
+            <class name="org.example.tests.BrandApiTest"/>
+            <class name="org.example.tests.CategoryApiTest"/>
+            <class name="org.example.tests.ProductApiTest"/>
+            <class name="org.example.tests.CartApiTest"/>
+            <class name="org.example.tests.UserAndAuthApiTest"/>
+            <class name="org.example.tests.FavoriteApiTest"/>
+            <class name="org.example.tests.ContactApiTest"/>
+            <class name="org.example.tests.InvoiceAndPaymentApiTest"/>
+            <class name="org.example.tests.ImagePostcodeReportTotpStreamApiTest"/>
+        </classes>
+    </test>
+</suite>
