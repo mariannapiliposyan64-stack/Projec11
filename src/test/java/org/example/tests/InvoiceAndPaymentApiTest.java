@@ -16,6 +16,7 @@ import org.example.models.request.PaymentRequest;
 import org.example.models.response.CartCreatedResponse;
 import org.example.models.response.DownloadResponse;
 import org.example.models.response.InvoiceResponse;
+import org.example.models.response.InvoiceLineResponse;
 import org.example.models.response.PostcodeLookupResponse;
 import org.example.models.response.ProductResponse;
 import org.example.models.response.TokenResponse;
@@ -131,6 +132,15 @@ public class InvoiceAndPaymentApiTest extends BaseApiTest {
 
         HttpResponse<String> singleResp = api.get("/invoices/" + invoice.getId(), token);
         Assert.assertEquals(singleResp.statusCode(), 200);
+        InvoiceResponse invoiceDetails = JsonUtils.fromJson(singleResp.body(), InvoiceResponse.class);
+        Assert.assertNotNull(invoiceDetails.getInvoiceLines());
+        Assert.assertFalse(invoiceDetails.getInvoiceLines().isEmpty(), "Invoice should contain the cart's product line");
+        for (InvoiceLineResponse line : invoiceDetails.getInvoiceLines()) {
+            Assert.assertEquals(line.getInvoiceId(), invoice.getId());
+            Assert.assertNotNull(line.getProductId());
+            HttpResponse<String> lineProductResp = api.get("/products/" + line.getProductId());
+            Assert.assertEquals(lineProductResp.statusCode(), 200, "Invoice line product should exist");
+        }
 
         HttpResponse<String> notFoundResp = api.get("/invoices/nonexistent-invoice-999", token);
         Assert.assertEquals(notFoundResp.statusCode(), 404);
@@ -154,6 +164,10 @@ public class InvoiceAndPaymentApiTest extends BaseApiTest {
         Assert.assertTrue(patchResp.statusCode() == 200 || patchResp.statusCode() == 422);
         if (patchResp.statusCode() == 200) {
             Assert.assertTrue(JsonUtils.fromJson(patchResp.body(), UpdateResponse.class).isSuccess());
+            HttpResponse<String> updatedInvoiceResp = api.get("/invoices/" + invoice.getId(), token);
+            Assert.assertEquals(updatedInvoiceResp.statusCode(), 200);
+            InvoiceResponse updatedInvoice = JsonUtils.fromJson(updatedInvoiceResp.body(), InvoiceResponse.class);
+            Assert.assertEquals(updatedInvoice.getBillingStreet(), patchReq.getBillingStreet());
         }
     }
 }

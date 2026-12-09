@@ -4,6 +4,7 @@ import org.example.models.common.MessageResponse;
 import org.example.models.request.CartItemRequest;
 import org.example.models.response.CartCreatedResponse;
 import org.example.models.response.CartItemAddedResponse;
+import org.example.models.response.CartItemResponse;
 import org.example.models.response.CartResponse;
 import org.example.models.response.ProductResponse;
 import org.example.utils.JsonUtils;
@@ -66,6 +67,14 @@ public class CartApiTest extends BaseApiTest {
         Assert.assertEquals(pos.statusCode(), 200);
         CartResponse cart = JsonUtils.fromJson(pos.body(), CartResponse.class);
         Assert.assertEquals(cart.getId(), cartId);
+        Assert.assertNotNull(cart.getCartItems());
+        Assert.assertEquals(cart.getCartItems().size(), 1);
+        CartItemResponse cartItem = cart.getCartItems().get(0);
+        Assert.assertEquals(cartItem.getCartId(), cartId);
+        Assert.assertEquals(cartItem.getProductId(), productId);
+        Assert.assertNotNull(cartItem.getProduct());
+        Assert.assertEquals(cartItem.getProduct().getId(), productId);
+        Assert.assertEquals(cartItem.getQuantity(), Integer.valueOf(2));
 
         HttpResponse<String> neg = api.get("/carts/invalid-cart-id-999");
         Assert.assertEquals(neg.statusCode(), 404);
@@ -81,6 +90,15 @@ public class CartApiTest extends BaseApiTest {
 
         CartItemAddedResponse updated = JsonUtils.fromJson(resp.body(), CartItemAddedResponse.class);
         Assert.assertEquals(updated.getResult(), "item added or updated");
+
+        HttpResponse<String> cartResp = api.get("/carts/" + cartId);
+        Assert.assertEquals(cartResp.statusCode(), 200);
+        CartResponse cart = JsonUtils.fromJson(cartResp.body(), CartResponse.class);
+        Assert.assertEquals(cart.getId(), cartId);
+        Assert.assertNotNull(cart.getCartItems());
+        Assert.assertEquals(cart.getCartItems().size(), 1);
+        Assert.assertEquals(cart.getCartItems().get(0).getProductId(), productId);
+        Assert.assertEquals(cart.getCartItems().get(0).getQuantity(), Integer.valueOf(3));
     }
 
     @Test(priority = 7, dependsOnMethods = "testUpdateCartQuantityPositive")

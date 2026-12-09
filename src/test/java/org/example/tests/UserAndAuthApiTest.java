@@ -94,6 +94,12 @@ public class UserAndAuthApiTest extends BaseApiTest {
         Assert.assertEquals(updResp.statusCode(), 200, "Body: " + updResp.body());
         Assert.assertTrue(JsonUtils.fromJson(updResp.body(), UpdateResponse.class).isSuccess());
 
+        HttpResponse<String> updatedUserResp = api.get("/users/" + userId, token);
+        Assert.assertEquals(updatedUserResp.statusCode(), 200);
+        UserResponse updatedUser = JsonUtils.fromJson(updatedUserResp.body(), UserResponse.class);
+        Assert.assertEquals(updatedUser.getFirstName(), update.getFirstName());
+        Assert.assertEquals(updatedUser.getAddress().getCity(), update.getAddress().getCity());
+
         HttpResponse<String> refreshResp = api.get("/users/refresh", token);
         Assert.assertEquals(refreshResp.statusCode(), 200, "Body: " + refreshResp.body());
         TokenResponse refreshed = JsonUtils.fromJson(refreshResp.body(), TokenResponse.class);

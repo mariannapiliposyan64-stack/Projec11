@@ -91,14 +91,17 @@ public class ProductApiTest extends BaseApiTest {
         List<BrandResponse> brands = JsonUtils.fromJsonList(api.get("/brands").body(), BrandResponse.class);
         List<CategoryResponse> categories = JsonUtils.fromJsonList(api.get("/categories").body(), CategoryResponse.class);
         List<ImageResponse> images = JsonUtils.fromJsonList(api.get("/images").body(), ImageResponse.class);
+        String brandId = brands.get(0).getId();
+        String categoryId = categories.get(0).getId();
+        String imageId = images.get(0).getId();
 
         ProductRequest req = new ProductRequest();
         req.setName("Test Wrench " + uniqueSuffix());
         req.setDescription("Automated TestNG test product description.");
         req.setPrice(29.99);
-        req.setBrandId(brands.get(0).getId());
-        req.setCategoryId(categories.get(0).getId());
-        req.setProductImageId(images.get(0).getId());
+        req.setBrandId(brandId);
+        req.setCategoryId(categoryId);
+        req.setProductImageId(imageId);
         req.setIsLocationOffer(false);
         req.setIsRental(false);
         req.setCo2Rating("A");
@@ -116,6 +119,17 @@ public class ProductApiTest extends BaseApiTest {
         HttpResponse<String> patchResp = api.patch("/products/" + createdProductId, patchReq, null);
         Assert.assertEquals(patchResp.statusCode(), 200, "Body: " + patchResp.body());
         Assert.assertTrue(JsonUtils.fromJson(patchResp.body(), UpdateResponse.class).isSuccess());
+
+        HttpResponse<String> getResp = api.get("/products/" + createdProductId);
+        Assert.assertEquals(getResp.statusCode(), 200);
+        ProductResponse updated = JsonUtils.fromJson(getResp.body(), ProductResponse.class);
+        Assert.assertEquals(updated.getPrice(), patchReq.getPrice());
+        Assert.assertNotNull(updated.getBrand());
+        Assert.assertEquals(updated.getBrand().getId(), brandId);
+        Assert.assertNotNull(updated.getCategory());
+        Assert.assertEquals(updated.getCategory().getId(), categoryId);
+        Assert.assertNotNull(updated.getProductImage());
+        Assert.assertEquals(updated.getProductImage().getId(), imageId);
     }
 
     @Test(priority = 6)

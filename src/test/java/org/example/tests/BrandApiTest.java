@@ -95,13 +95,20 @@ public class BrandApiTest extends BaseApiTest {
     @Test(priority = 7, dependsOnMethods = "testCreateBrandPositive")
     public void testUpdateBrandPutPositive() {
         String updatedSlug = "updated-" + createdBrandSlug;
-        BrandRequest updateReq = new BrandRequest("Updated Brand " + uniqueSuffix(), updatedSlug);
+        String updatedName = "Updated Brand " + uniqueSuffix();
+        BrandRequest updateReq = new BrandRequest(updatedName, updatedSlug);
 
         HttpResponse<String> response = api.put("/brands/" + createdBrandId, updateReq, null);
         Assert.assertEquals(response.statusCode(), 200, "Body: " + response.body());
 
         UpdateResponse updateResp = JsonUtils.fromJson(response.body(), UpdateResponse.class);
         Assert.assertTrue(updateResp.isSuccess());
+
+        HttpResponse<String> getResp = api.get("/brands/" + createdBrandId);
+        Assert.assertEquals(getResp.statusCode(), 200);
+        BrandResponse updated = JsonUtils.fromJson(getResp.body(), BrandResponse.class);
+        Assert.assertEquals(updated.getName(), updatedName);
+        Assert.assertEquals(updated.getSlug(), updatedSlug);
         createdBrandSlug = updatedSlug;
     }
 
@@ -115,6 +122,12 @@ public class BrandApiTest extends BaseApiTest {
 
         UpdateResponse updateResp = JsonUtils.fromJson(response.body(), UpdateResponse.class);
         Assert.assertTrue(updateResp.isSuccess());
+
+        HttpResponse<String> getResp = api.get("/brands/" + createdBrandId);
+        Assert.assertEquals(getResp.statusCode(), 200);
+        BrandResponse patched = JsonUtils.fromJson(getResp.body(), BrandResponse.class);
+        Assert.assertEquals(patched.getName(), patchReq.getName());
+        Assert.assertEquals(patched.getSlug(), createdBrandSlug);
     }
 
     @Test(priority = 9)

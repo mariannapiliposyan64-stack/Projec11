@@ -61,7 +61,13 @@ public class FavoriteApiTest extends BaseApiTest {
         Assert.assertEquals(listResp.statusCode(), 200);
         List<FavoriteWithProductResponse> list = JsonUtils.fromJsonList(listResp.body(), FavoriteWithProductResponse.class);
         Assert.assertFalse(list.isEmpty());
-        Assert.assertNotNull(list.get(0).getProduct());
+        FavoriteWithProductResponse savedFavorite = list.stream()
+                .filter(favorite -> favoriteId.equals(favorite.getId()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Created favorite was not returned in the user's favorites"));
+        Assert.assertEquals(savedFavorite.getProductId(), productId);
+        Assert.assertNotNull(savedFavorite.getProduct());
+        Assert.assertEquals(savedFavorite.getProduct().getId(), productId);
 
         HttpResponse<String> singleResp = api.get("/favorites/" + favoriteId, token);
         Assert.assertEquals(singleResp.statusCode(), 200);

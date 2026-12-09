@@ -20,6 +20,15 @@ public class CategoryApiTest extends BaseApiTest {
     private String createdCategoryId;
     private String createdCategorySlug;
 
+    private CategoryResponse getCreatedCategory() {
+        HttpResponse<String> response = api.get("/categories");
+        Assert.assertEquals(response.statusCode(), 200);
+        return JsonUtils.fromJsonList(response.body(), CategoryResponse.class).stream()
+                .filter(category -> createdCategoryId.equals(category.getId()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Created category was not returned by the category list"));
+    }
+
     @Test(priority = 1)
     public void testGetCategoriesAndTreePositive() {
         HttpResponse<String> catResp = api.get("/categories");
@@ -80,12 +89,19 @@ public class CategoryApiTest extends BaseApiTest {
         HttpResponse<String> putResp = api.put("/categories/" + createdCategoryId, putReq, null);
         Assert.assertEquals(putResp.statusCode(), 200, "Body: " + putResp.body());
         Assert.assertTrue(JsonUtils.fromJson(putResp.body(), UpdateResponse.class).isSuccess());
+        CategoryResponse updated = getCreatedCategory();
+        Assert.assertEquals(updated.getName(), putReq.getName());
+        Assert.assertEquals(updated.getSlug(), newSlug);
 
         CategoryRequest patchReq = new CategoryRequest();
-        patchReq.setName("Patched Category " + uniqueSuffix());
+        String patchedName = "Patched Category " + uniqueSuffix();
+        patchReq.setName(patchedName);
         HttpResponse<String> patchResp = api.patch("/categories/" + createdCategoryId, patchReq, null);
         Assert.assertEquals(patchResp.statusCode(), 200, "Body: " + patchResp.body());
         Assert.assertTrue(JsonUtils.fromJson(patchResp.body(), UpdateResponse.class).isSuccess());
+        CategoryResponse patched = getCreatedCategory();
+        Assert.assertEquals(patched.getName(), patchedName);
+        Assert.assertEquals(patched.getSlug(), newSlug);
     }
 
     @Test(priority = 7)
